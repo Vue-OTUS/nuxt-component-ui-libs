@@ -23,5 +23,5 @@ export default defineNuxtConfig({
   },
 
   devtools: { enabled: true },
-  modules: ["nuxt-auth-utils"],
+  modules: ["nuxt-auth-utils", "nuxt-quasar-ui"],
 });

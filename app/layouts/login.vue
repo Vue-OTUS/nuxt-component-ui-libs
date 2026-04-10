@@ -1,11 +1,11 @@
 <template>
-  <v-layout class="rounded rounded-md border">
-    <v-main class="d-flex align-center justify-center">
-      <v-container>
+  <q-layout view="hHh lpR fFf">
+    <q-page-container>
+      <q-page :padding="true">
         <slot></slot>
-      </v-container>
-    </v-main>
-  </v-layout>
+      </q-page>
+    </q-page-container>
+  </q-layout>
 </template>
 
 <script setup lang="ts"></script>

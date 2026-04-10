@@ -1,40 +1,50 @@
 <template>
-  <v-sheet class="mx-auto" width="300">
-    <h1 class="text-headline-medium">Вход</h1>
-    <v-form fast-fail validate-on="blur" @submit.prevent="signIn">
-      <v-text-field
+  <div class="flex column justify-center items-center h-screen">
+    <h4 ref="h4El">Войти</h4>
+    <q-form @submit="signIn" class="q-gutter-md" style="width: 400px">
+      <q-input
+        ref="loginInput"
+        filled
+        @update:model-value="checkLoginValidation($event as string)"
         v-model="login"
-        :rules="loginRules"
         label="Login"
-      ></v-text-field>
+        lazy-rules
+        :rules="loginRules"
+      />
 
-      <v-text-field
+      <q-input
+        filled
+        clearable
         type="password"
         v-model="password"
-        :rules="passwordRules"
         label="Password"
-      ></v-text-field>
+        lazy-rules
+        :rules="passwordRules"
+      />
 
-      <v-btn class="mt-2" type="submit" block>Войти</v-btn>
-    </v-form>
-  </v-sheet>
+      <q-btn type="submit" color="primary" class="w-full" label="Войти" />
+    </q-form>
+  </div>
 
-  <v-dialog v-model="dialog" width="auto">
-    <v-card
-      max-width="400"
-      prepend-icon="mdi-update"
-      :text="errorText"
-      title="Вход не удался"
-    >
-      <template v-slot:actions>
-        <v-btn class="ms-auto" text="Ok" @click="dialog = false"></v-btn>
-      </template>
-    </v-card>
-  </v-dialog>
+  <q-dialog v-model="dialog">
+    <q-card>
+      <q-card-section>
+        <div class="text-h6">Ошибка входа</div>
+      </q-card-section>
+
+      <q-card-section class="q-pt-none">
+        {{ errorText }}
+      </q-card-section>
+
+      <q-card-actions align="right">
+        <q-btn flat label="OK" color="primary" v-close-popup />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
 </template>
 
 <script setup lang="ts">
-import type { SubmitEventPromise } from "vuetify";
+import { type QInput } from "quasar";
 
 const login = ref("");
 const loginRules = [
@@ -43,6 +53,24 @@ const loginRules = [
     return "Login must be at least 3 characters.";
   },
 ];
+
+const loginInput = useTemplateRef<QInput>("loginInput");
+
+const qwe = useTemplateRef<HTMLHeadingElement>("h4El");
+console.log("before mount", qwe.value);
+
+const { data } = await useFetch("/api/data");
+console.log("data", data.value);
+
+// useFetch = useAsyncData({url, method, param, etc}.toString(), () => $fetch())
+
+onMounted(() => {
+  console.log("after mount", qwe.value?.toString());
+});
+
+function checkLoginValidation(newValue: string) {
+  loginInput.value?.validate(newValue);
+}
 
 const password = ref("");
 const passwordRules = [
@@ -60,12 +88,7 @@ const router = useRouter();
 
 const errorText = ref("");
 
-async function signIn(event: SubmitEventPromise) {
-  const { valid } = await event;
-  if (!valid) {
-    return;
-  }
-
+async function signIn() {
   $fetch("/api/login", {
     method: "post",
     body: {
